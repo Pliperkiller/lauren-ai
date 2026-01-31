@@ -72,7 +72,16 @@ class VectorStore:
 
         # Initialize embedding model (local, no API needed)
         logger.info("Loading embedding model (this may take a moment)...")
-        self.embedder = SentenceTransformer("all-MiniLM-L6-v2")
+        try:
+            # Try loading with local files only first (faster, works offline)
+            self.embedder = SentenceTransformer(
+                "all-MiniLM-L6-v2",
+                local_files_only=True
+            )
+        except Exception:
+            # If not cached locally, try downloading
+            logger.info("Model not cached, attempting download...")
+            self.embedder = SentenceTransformer("all-MiniLM-L6-v2")
         logger.info(f"Initialized VectorStore at: {persist_directory}")
 
     def get_or_create_collection(self, project_name: str):
